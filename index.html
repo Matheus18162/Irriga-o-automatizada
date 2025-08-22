@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AgroTech Irrigação Automatizada</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap');
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      width: 100%;
+      overflow-x: hidden; /* evita scroll horizontal */
+    }
+
+    body {
+      font-family: 'Montserrat', sans-serif;
+      background: url('https://images.unsplash.com/photo-1625246333195-78d9c38ad449?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D') no-repeat center center fixed;
+      background-size: cover;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      padding: 0 10px;
+      color: #ecf0f1;
+    }
+
+    .glass-card {
+      max-width: 540px;
+      width: 100%;
+      padding: 30px;
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 20px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      text-align: center;
+      box-sizing: border-box;
+      position: relative;
+    }
+
+    h1 {
+      position: relative;
+      font-weight: 700;
+      font-size: 2.5rem;
+      color: #1abc9c;
+      text-shadow: 1px 1px 4px rgba(0,0,0,0.6);
+      margin-bottom: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 15px;
+    }
+
+    /* Emoji no início do título */
+    h1 .emoji-start {
+      position: absolute;
+      left: 20px;
+      font-size: 2.5rem;
+      user-select: none;
+    }
+
+    /* Emoji no fim do título */
+    h1 .emoji-end {
+      position: absolute;
+      right: 20px;
+      font-size: 2.5rem;
+      user-select: none;
+    }
+
+    .data-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .data-item {
+      background: rgba(255, 255, 255, 0.25);
+      border-radius: 12px;
+      padding: 15px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+      transition: 0.3s;
+      text-align: left;
+    }
+
+    .data-item:hover {
+      background: rgba(255, 255, 255, 0.35);
+    }
+
+    .label {
+      font-weight: 600;
+      font-size: 0.95rem;
+      margin-bottom: 6px;
+    }
+
+    .value {
+      font-weight: 800;
+      font-size: 1.2rem;
+    }
+
+    .progress-bar {
+      background-color: rgba(255, 255, 255, 0.3);
+      border-radius: 6px;
+      height: 12px;
+      width: 100%;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 6px;
+      transition: width 0.5s ease;
+    }
+
+    .status-solo {
+      font-weight: 800;
+      font-size: 1rem;
+      padding: 6px 10px;
+      border-radius: 6px;
+      display: inline-block;
+      margin-top: 5px;
+    }
+
+    .wide {
+      grid-column: span 2;
+    }
+
+    .status-seco { background-color: rgba(231, 76, 60, 0.8); color: white; }
+    .status-umido { background-color: rgba(46, 204, 113, 0.8); color: white; }
+    .status-moderado { background-color: rgba(241, 196, 15, 0.8); color: black; }
+
+    @media (max-width: 480px) {
+      .glass-card {
+        padding: 15px;
+        margin: 0 10px;
+      }
+      .data-grid {
+        grid-template-columns: 1fr;
+      }
+      .data-item.wide {
+        grid-column: auto;
+      }
+      h1 {
+        font-size: 2rem;
+        position: relative;
+        justify-content: center;
+      }
+      /* Ajusta emojis no mobile para ficarem antes e depois do texto normalmente */
+      h1 .emoji-start,
+      h1 .emoji-end {
+        position: static;
+        font-size: 2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="glass-card">
+    <h1>
+      <span class="emoji-start">🌿</span>
+      Irrigação Automatizada
+      <span class="emoji-end">💧</span>
+    </h1>
+    <div class="data-grid">
+      <div class="data-item">
+        <div class="label">🌱 Umidade do Solo</div>
+        <div class="value" id="umidade_solo">--%</div>
+        <div class="progress-bar"><div class="progress-fill" id="bar_umidade_solo" style="background-color:#3498db;width:0%;"></div></div>
+      </div>
+
+      <div class="data-item">
+        <div class="label">📊 Status do Solo</div>
+        <div id="status_solo" class="status-solo">--</div>
+      </div>
+
+      <div class="data-item">
+        <div class="label">💧 Nível da Água</div>
+        <div class="value" id="nivel_agua">--%</div>
+        <div class="progress-bar"><div class="progress-fill" id="bar_nivel_agua" style="background-color:#1abc9c;width:0%;"></div></div>
+      </div>
+
+      <div class="data-item">
+        <div class="label">🌡️ Temperatura</div>
+        <div class="value" id="temperatura">--°C</div>
+      </div>
+
+      <div class="data-item wide">
+        <div class="label">☁️ Umidade do Ar</div>
+        <div class="value" id="umidade_ar">--%</div>
+        <div class="progress-bar"><div class="progress-fill" id="bar_umidade_ar" style="background-color:#9b59b6;width:0%;"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
+    import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBzYFQ6f5SnyrHSy5hZ4eE9gLS8obgN1no",
+      authDomain: "estacaoiot-b8e83.firebaseapp.com",
+      databaseURL: "https://estacaoiot-b8e83-default-rtdb.firebaseio.com",
+      projectId: "estacaoiot-b8e83",
+      storageBucket: "estacaoiot-b8e83.appspot.com",
+      messagingSenderId: "468873597551",
+      appId: "1:468873597551:web:aa7bdd4c05cb66897f739a",
+      measurementId: "G-JN6D69MVVC"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+    const sensoresRef = ref(db, "sensores");
+
+    onValue(sensoresRef, (snapshot) => {
+      const data = snapshot.val();
+
+      const umidadeSolo = data.umidade_solo ?? 0;
+      const nivelAgua = data.nivel_agua ?? 0;
+      const umidadeAr = data.umidade_ar ?? 0;
+      const statusSolo = data.Status_solo ?? "--";
+      const temperatura = data.temperatura ?? "--";
+
+      document.getElementById("umidade_solo").innerText = `${umidadeSolo}%`;
+      document.getElementById("nivel_agua").innerText = `${nivelAgua}%`;
+      document.getElementById("umidade_ar").innerText = `${umidadeAr}%`;
+      document.getElementById("temperatura").innerText = `${temperatura}°C`;
+      document.getElementById("status_solo").innerText = statusSolo;
+
+      document.getElementById("bar_umidade_solo").style.width = `${umidadeSolo}%`;
+      document.getElementById("bar_nivel_agua").style.width = `${nivelAgua}%`;
+      document.getElementById("bar_umidade_ar").style.width = `${umidadeAr}%`;
+
+      const statusDiv = document.getElementById("status_solo");
+      statusDiv.classList.remove("status-seco", "status-umido", "status-moderado");
+
+      if (statusSolo.toLowerCase().includes("seco")) {
+        statusDiv.classList.add("status-seco");
+      } else if (statusSolo.toLowerCase().includes("úmido")) {
+        statusDiv.classList.add("status-umido");
+      } else {
+        statusDiv.classList.add("status-moderado");
+      }
+    });
+  </script>
+</body>
+</html>
